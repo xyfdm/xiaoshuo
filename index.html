@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>青云书阁 - 畅游书海</title>
+<style>
+:root {
+  --bg: #f5f0e8;
+  --card-bg: #fffef9;
+  --text: #3d3226;
+  --text-secondary: #8b7d6b;
+  --accent: #8b5e3c;
+  --accent-light: #c9a87c;
+  --border: #e0d5c1;
+  --shadow: 0 2px 16px rgba(60, 40, 20, 0.08);
+  --hover-bg: #faf6ef;
+  --sidebar-bg: #faf7f0;
+  --tag-bg: #f0e6d8;
+  --tag-text: #8b5e3c;
+  --divider: #e8dfd0;
+  --btn-hover: #f5efe4;
+}
+.dark {
+  --bg: #1a1a1a;
+  --card-bg: #252525;
+  --text: #d4c8b8;
+  --text-secondary: #8a8070;
+  --accent: #c9a87c;
+  --accent-light: #8b5e3c;
+  --border: #38332a;
+  --shadow: 0 2px 16px rgba(0, 0, 0, 0.3);
+  --hover-bg: #2a2a2a;
+  --sidebar-bg: #1f1f1f;
+  --tag-bg: #332e25;
+  --tag-text: #c9a87c;
+  --divider: #333;
+  --btn-hover: #2e2e2e;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: "Noto Serif SC", "Source Han Serif SC", "SimSun", "STSong", Georgia, serif;
+  background: var(--bg); color: var(--text);
+  min-height: 100vh; transition: background 0.3s, color 0.3s;
+}
+#progress-bar {
+  position: fixed; top: 0; left: 0; height: 3px;
+  background: var(--accent); z-index: 1000; transition: width 0.1s linear;
+}
+header {
+  position: sticky; top: 0; z-index: 100; background: var(--card-bg);
+  border-bottom: 1px solid var(--border); padding: 0 24px;
+  display: flex; align-items: center; justify-content: space-between;
+  height: 56px; box-shadow: var(--shadow);
+}
+.logo {
+  font-size: 1.3rem; font-weight: 700; color: var(--accent);
+  cursor: pointer; letter-spacing: 2px; user-select: none;
+}
+.header-actions { display: flex; align-items: center; gap: 4px; }
+.header-actions button {
+  background: none; border: none; color: var(--text-secondary);
+  font-size: 1.1rem; cursor: pointer; padding: 8px 10px;
+  border-radius: 6px; transition: all 0.2s;
+}
+.header-actions button:hover { background: var(--btn-hover); color: var(--accent); }
+main { max-width: 1200px; margin: 0 auto; padding: 32px 24px; }
+.catalog-header { text-align: center; margin-bottom: 40px; }
+.catalog-header h1 { font-size: 2.2rem; color: var(--accent); margin-bottom: 8px; letter-spacing: 3px; }
+.catalog-header p { color: var(--text-secondary); font-size: 0.95rem; }
+.novel-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 24px; }
+.novel-card {
+  background: var(--card-bg); border: 1px solid var(--border);
+  border-radius: 12px; overflow: hidden; cursor: pointer;
+  transition: all 0.25s; box-shadow: var(--shadow);
+}
+.novel-card:hover { transform: translateY(-4px); box-shadow: 0 8px 28px rgba(60,40,20,0.15); }
+.novel-cover {
+  height: 200px; display: flex; align-items: center; justify-content: center;
+  font-size: 3rem; background: linear-gradient(135deg, var(--accent), var(--accent-light));
+}
+.novel-cover.c1 { background: linear-gradient(135deg, #5b7065, #8a9e8a); }
+.novel-cover.c2 { background: linear-gradient(135deg, #6b5b4f, #a0896e); }
+.novel-cover.c3 { background: linear-gradient(135deg, #4a5568, #7b8ba3); }
+.novel-cover.c4 { background: linear-gradient(135deg, #7b5b5b, #b08989); }
+.novel-cover.c5 { background: linear-gradient(135deg, #5b6b7b, #7b8ba3); }
+.novel-cover.c6 { background: linear-gradient(135deg, #6b5b5b, #9b8b7b); }
+.novel-info { padding: 16px 18px 20px; }
+.novel-info h3 { font-size: 1.15rem; margin-bottom: 6px; color: var(--text); }
+.novel-info .author { font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 10px; }
+.novel-info .desc {
+  font-size: 0.85rem; color: var(--text-secondary); line-height: 1.6;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.novel-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.tag {
+  font-size: 0.75rem; padding: 3px 10px; border-radius: 20px;
+  background: var(--tag-bg); color: var(--tag-text);
+}
+#reader { display: none; }
+.reader-container { max-width: 780px; margin: 0 auto; }
+.chapter-title { text-align: center; margin-bottom: 8px; }
+.chapter-title h2 { font-size: 1.6rem; color: var(--text); margin-bottom: 4px; }
+.chapter-title .novel-name { color: var(--text-secondary); font-size: 0.9rem; }
+.chapter-meta { text-align: center; color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 32px; }
+.reader-controls {
+  display: flex; justify-content: center; align-items: center; gap: 8px;
+  margin-bottom: 28px; padding: 10px; background: var(--card-bg);
+  border-radius: 10px; border: 1px solid var(--border);
+}
+.reader-controls button {
+  background: none; border: 1px solid var(--border); color: var(--text);
+  padding: 6px 14px; border-radius: 6px; cursor: pointer;
+  font-size: 0.9rem; transition: all 0.2s;
+}
+.reader-controls button:hover { background: var(--btn-hover); border-color: var(--accent); color: var(--accent); }
+.reader-controls .font-size-label { font-size: 0.85rem; color: var(--text-secondary); min-width: 40px; text-align: center; }
+.content { font-size: 18px; line-height: 2; text-align: justify; letter-spacing: 0.3px; }
+.content p { text-indent: 2em; margin-bottom: 1.2em; }
+.chapter-nav { display: flex; justify-content: space-between; margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--divider); }
+.chapter-nav button {
+  background: var(--card-bg); border: 1px solid var(--border); color: var(--text);
+  padding: 10px 22px; border-radius: 8px; cursor: pointer; font-size: 0.95rem; transition: all 0.2s;
+}
+.chapter-nav button:hover:not(:disabled) { background: var(--accent); color: #fff; border-color: var(--accent); }
+.chapter-nav button:disabled { opacity: 0.35; cursor: not-allowed; }
+#toc-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); z-index: 200; }
+#toc-overlay.show { display: block; }
+#toc-sidebar {
+  position: fixed; top: 0; right: -340px; width: 320px; height: 100%;
+  background: var(--sidebar-bg); border-left: 1px solid var(--border);
+  z-index: 201; transition: right 0.3s ease;
+  display: flex; flex-direction: column; overflow: hidden;
+}
+#toc-sidebar.show { right: 0; }
+.toc-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 18px 20px; border-bottom: 1px solid var(--border);
+  font-weight: 600; font-size: 1.05rem;
+}
+.toc-header button { background: none; border: none; color: var(--text-secondary); font-size: 1.2rem; cursor: pointer; padding: 4px 8px; }
+.toc-list { flex: 1; overflow-y: auto; padding: 12px 0; }
+.toc-item {
+  display: block; width: 100%; text-align: left; background: none; border: none;
+  color: var(--text); padding: 11px 24px; font-size: 0.9rem; cursor: pointer;
+  transition: all 0.15s; font-family: inherit;
+}
+.toc-item:hover { background: var(--hover-bg); color: var(--accent); }
+.toc-item.active { color: var(--accent); font-weight: 600; background: var(--hover-bg); }
+.toc-item .toc-chapter-num { color: var(--text-secondary); margin-right: 8px; font-size: 0.8rem; }
+footer { text-align: center; padding: 32px 24px; color: var(--text-secondary); font-size: 0.85rem; border-top: 1px solid var(--border); margin-top: 60px; }
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--accent-light); }
+@media (max-width: 640px) {
+  .novel-grid { grid-template-columns: 1fr; }
+  main { padding: 20px 16px; }
+  .content { font-size: 16px; line-height: 1.85; }
+  .reader-controls { gap: 2px; flex-wrap: wrap; }
+  .reader-controls button { padding: 5px 10px; font-size: 0.8rem; }
+  .chapter-nav button { padding: 8px 14px; font-size: 0.85rem; }
+}
+</style>
+</head>
+<body>
+<div id="progress-bar"></div>
+
+<header>
+  <div class="logo" id="logo-link">青云书阁</div>
+  <div class="header-actions">
+    <button id="btn-bookmark" title="书签" style="display:none;">&#128278;</button>
+    <button id="btn-toc" title="目录" style="display:none;">&#9776;</button>
+    <button id="btn-theme" title="切换主题">&#127763;</button>
+  </div>
+</header>
+
+<main>
+  <div id="catalog">
+    <div class="catalog-header">
+      <h1>&#128218; 青云书阁</h1>
+      <p>择一卷好书，品一段人生</p>
+    </div>
+    <div class="novel-grid" id="novel-grid"></div>
+  </div>
+
+  <div id="reader">
+    <div class="reader-container">
+      <div class="chapter-title">
+        <div class="novel-name" id="reader-novel-name"></div>
+        <h2 id="reader-chapter-title"></h2>
+      </div>
+      <div class="chapter-meta" id="reader-meta"></div>
+      <div class="reader-controls">
+        <button id="btn-font-smaller">A-</button>
+        <span class="font-size-label" id="font-size-label">18px</span>
+        <button id="btn-font-bigger">A+</button>
+        <span style="color:var(--border);margin:0 4px;">|</span>
+        <button id="btn-prev-chapter">&#9664; 上一章</button>
+        <button id="btn-next-chapter">下一章 &#9654;</button>
+      </div>
+      <div class="content" id="reader-content"></div>
+      <div class="chapter-nav">
+        <button id="btn-prev-bottom">&#9664; 上一章</button>
+        <button id="btn-next-bottom">下一章 &#9654;</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer><p>青云书阁 — 仅供学习交流使用</p></footer>
+
+<div id="toc-overlay"></div>
+<div id="toc-sidebar">
+  <div class="toc-header">
+    <span>&#128214; 目录</span>
+    <button id="btn-toc-close">&#10005;</button>
+  </div>
+  <div class="toc-list" id="toc-list"></div>
+</div>
+
+<script>
+// ==================== 小说数据加载 ====================
+function loadNovels() {
+  return [
+    {
+      id: 1,
+      title: "长安十二时辰",
+      author: "马伯庸",
+      coverClass: "c1",
+      coverIcon: "\u{1F3EF}",
+      desc: "唐天宝三年，长安城暗流涌动。死囚张小敬临危受命，须在十二时辰内破解惊天阴谋，拯救整座都城。",
+      tags: ["历史", "悬疑", "权谋"],
+      chapters: [
+        { title: "楔子", content: CH001_001 },
+        { title: "第一章 巳正", content: CH001_002 },
+        { title: "第二章 午初", content: CH001_003 },
+        { title: "第三章 午正", content: CH001_004 },
+        { title: "第四章 未初", content: CH001_005 }
+      ]
+    },
+    {
+      id: 2,
+      title: "星辰变",
+      author: "我吃西红柿",
+      coverClass: "c2",
+      coverIcon: "⭐",
+      desc: "秦羽天生无法修炼内功，却凭着惊人毅力踏上修真之路。一部星辰变功法，从凡人到掌控者，纵横三界之外。",
+      tags: ["仙侠", "玄幻", "热血"],
+      chapters: [
+        { title: "第一章 无法修炼的少年", content: CH002_001 },
+        { title: "第二章 星辰变入门", content: CH002_002 },
+        { title: "第三章 初露锋芒", content: CH002_003 },
+        { title: "第四章 山雨欲来", content: CH002_004 },
+        { title: "第五章 出征", content: CH002_005 }
+      ]
+    },
+    {
+      id: 3,
+      title: "盗墓笔记",
+      author: "南派三叔",
+      coverClass: "c3",
+      coverIcon: "\u{1F3FA}",
+      desc: "五十年前，一群长沙土夫子挖出了一部战国帛书。五十年后，吴邪循着爷爷笔记中的线索，踏入了一个神秘的地下世界。",
+      tags: ["悬疑", "冒险", "惊悚"],
+      chapters: [
+        { title: "第一章 帛书出世", content: CH003_001 },
+        { title: "第二章 三叔的铺子", content: CH003_002 },
+        { title: "第三章 鲁王宫", content: CH003_003 },
+        { title: "第四章 地下暗河", content: CH003_004 },
+        { title: "第五章 尸蹩群", content: CH003_005 }
+      ]
+    },
+    {
+      id: 4,
+      title: "全职高手",
+      author: "蝴蝶蓝",
+      coverClass: "c4",
+      coverIcon: "\u{1F3AE}",
+      desc: "被誉为斗神的叶修被俱乐部驱逐，但他没有放弃，从网吧开始重新组建战队，重返荣耀巅峰。",
+      tags: ["电竞", "热血", "竞技"],
+      chapters: [
+        { title: "第一章 被驱逐的斗神", content: CH004_001 },
+        { title: "第二章 网吧里的高手", content: CH004_002 },
+        { title: "第三章 组建战队", content: CH004_003 },
+        { title: "第四章 君莫笑", content: CH004_004 },
+        { title: "第五章 重返之路", content: CH004_005 }
+      ]
+    }
+  ];
+}
+</script>
+<script src="chapters.js"></script>
+<script>
+(function() {
+  var NOVELS = loadNovels();
+
+  var $catalog = document.getElementById('catalog');
+  var $reader = document.getElementById('reader');
+  var $novelGrid = document.getElementById('novel-grid');
+  var $readerNovelName = document.getElementById('reader-novel-name');
+  var $readerChapterTitle = document.getElementById('reader-chapter-title');
+  var $readerMeta = document.getElementById('reader-meta');
+  var $readerContent = document.getElementById('reader-content');
+  var $fontSizeLabel = document.getElementById('font-size-label');
+  var $progressBar = document.getElementById('progress-bar');
+  var $tocOverlay = document.getElementById('toc-overlay');
+  var $tocSidebar = document.getElementById('toc-sidebar');
+  var $tocList = document.getElementById('toc-list');
+  var $btnBookmark = document.getElementById('btn-bookmark');
+  var $btnToc = document.getElementById('btn-toc');
+
+  var STORAGE_KEY = 'novel_reader_v2';
+
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (e) {}
+    return { view: 'catalog', novelId: null, chapterIdx: 0, fontSize: 18, theme: 'light' };
+  }
+
+  function saveState(s) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); } catch (e) {}
+  }
+
+  var state = loadState();
+
+  if (state.theme === 'dark') {
+    document.body.classList.add('dark');
+  }
+
+  function renderCatalog() {
+    var html = '';
+    for (var i = 0; i < NOVELS.length; i++) {
+      var n = NOVELS[i];
+      var tagsHtml = '';
+      for (var j = 0; j < n.tags.length; j++) {
+        tagsHtml += '<span class="tag">' + n.tags[j] + '</span>';
+      }
+      html += '<div class="novel-card" data-novel-id="' + n.id + '">' +
+        '<div class="novel-cover ' + n.coverClass + '">' + n.coverIcon + '</div>' +
+        '<div class="novel-info">' +
+          '<h3>' + n.title + '</h3>' +
+          '<div class="author">' + n.author + '</div>' +
+          '<div class="desc">' + n.desc + '</div>' +
+          '<div class="novel-tags">' + tagsHtml + '</div>' +
+        '</div>' +
+      '</div>';
+    }
+    $novelGrid.innerHTML = html;
+  }
+
+  function showCatalog() {
+    state.view = 'catalog';
+    state.novelId = null;
+    saveState(state);
+    $catalog.style.display = 'block';
+    $reader.style.display = 'none';
+    $btnBookmark.style.display = 'none';
+    $btnToc.style.display = 'none';
+    document.title = '青云书阁 - 畅游书海';
+  }
+
+  function findNovel(id) {
+    for (var i = 0; i < NOVELS.length; i++) {
+      if (NOVELS[i].id === id) return NOVELS[i];
+    }
+    return null;
+  }
+
+  function getCurrentNovel() {
+    return state.novelId ? findNovel(state.novelId) : null;
+  }
+
+  function getCurrentChapter() {
+    var novel = getCurrentNovel();
+    if (!novel) return null;
+    return novel.chapters[state.chapterIdx] || null;
+  }
+
+  function updateReaderUI() {
+    var novel = getCurrentNovel();
+    var chapter = getCurrentChapter();
+    if (!novel || !chapter) return;
+    document.title = chapter.title + ' - ' + novel.title;
+    $readerNovelName.textContent = novel.title;
+    $readerChapterTitle.textContent = chapter.title;
+    $readerMeta.textContent = '第 ' + (state.chapterIdx + 1) + ' / ' + novel.chapters.length + ' 章 ' + novel.author;
+    $readerContent.innerHTML = chapter.content;
+    $readerContent.style.fontSize = state.fontSize + 'px';
+    $fontSizeLabel.textContent = state.fontSize + 'px';
+
+    var hasPrev = state.chapterIdx > 0;
+    var hasNext = state.chapterIdx < novel.chapters.length - 1;
+    document.getElementById('btn-prev-chapter').disabled = !hasPrev;
+    document.getElementById('btn-next-chapter').disabled = !hasNext;
+    document.getElementById('btn-prev-bottom').disabled = !hasPrev;
+    document.getElementById('btn-next-bottom').disabled = !hasNext;
+
+    var items = document.querySelectorAll('.toc-item');
+    for (var i = 0; i < items.length; i++) {
+      if (i === state.chapterIdx) {
+        items[i].classList.add('active');
+      } else {
+        items[i].classList.remove('active');
+      }
+    }
+
+    window.scrollTo(0, 0);
+    $progressBar.style.width = '0%';
+  }
+
+  function renderTOC() {
+    var novel = getCurrentNovel();
+    if (!novel) return;
+    var html = '';
+    for (var i = 0; i < novel.chapters.length; i++) {
+      var cls = (i === state.chapterIdx) ? ' active' : '';
+      html += '<button class="toc-item' + cls + '" data-idx="' + i + '">' +
+        '<span class="toc-chapter-num">第' + (i + 1) + '章</span>' + novel.chapters[i].title +
+      '</button>';
+    }
+    $tocList.innerHTML = html;
+  }
+
+  function openNovel(novelId, chapterIdx) {
+    state.view = 'reader';
+    state.novelId = novelId;
+    state.chapterIdx = chapterIdx || 0;
+    saveState(state);
+    $catalog.style.display = 'none';
+    $reader.style.display = 'block';
+    $btnBookmark.style.display = 'block';
+    $btnToc.style.display = 'block';
+    renderTOC();
+    updateReaderUI();
+  }
+
+  function nextChapter() {
+    var novel = getCurrentNovel();
+    if (!novel || state.chapterIdx >= novel.chapters.length - 1) return;
+    state.chapterIdx++;
+    saveState(state);
+    renderTOC();
+    updateReaderUI();
+  }
+
+  function prevChapter() {
+    if (state.chapterIdx <= 0) return;
+    state.chapterIdx--;
+    saveState(state);
+    renderTOC();
+    updateReaderUI();
+  }
+
+  function changeFontSize(delta) {
+    state.fontSize = Math.max(14, Math.min(26, state.fontSize + delta));
+    saveState(state);
+    $readerContent.style.fontSize = state.fontSize + 'px';
+    $fontSizeLabel.textContent = state.fontSize + 'px';
+  }
+
+  function closeTOC() {
+    $tocOverlay.classList.remove('show');
+    $tocSidebar.classList.remove('show');
+  }
+
+  function showToast(msg) {
+    var toast = document.getElementById('toast');
+    if (!toast) {
+      toast = document.createElement('div');
+      toast.id = 'toast';
+      toast.style.cssText = 'position:fixed;bottom:40px;left:50%;transform:translateX(-50%);background:var(--card-bg);color:var(--text);padding:10px 24px;border-radius:20px;box-shadow:var(--shadow);border:1px solid var(--border);z-index:9999;font-size:0.9rem;transition:opacity 0.3s;pointer-events:none;';
+      document.body.appendChild(toast);
+    }
+    toast.textContent = msg;
+    toast.style.opacity = '1';
+    clearTimeout(toast._timer);
+    toast._timer = setTimeout(function() { toast.style.opacity = '0'; }, 1800);
+  }
+
+  document.getElementById('logo-link').addEventListener('click', showCatalog);
+
+  document.getElementById('btn-theme').addEventListener('click', function() {
+    var isDark = document.body.classList.toggle('dark');
+    state.theme = isDark ? 'dark' : 'light';
+    saveState(state);
+  });
+
+  $btnBookmark.addEventListener('click', function() {
+    saveState(state);
+    showToast('书签已保存');
+  });
+
+  document.getElementById('btn-toc').addEventListener('click', function() {
+    $tocOverlay.classList.add('show');
+    $tocSidebar.classList.add('show');
+  });
+
+  document.getElementById('btn-toc-close').addEventListener('click', closeTOC);
+  $tocOverlay.addEventListener('click', closeTOC);
+
+  $tocList.addEventListener('click', function(e) {
+    var item = e.target.closest('.toc-item');
+    if (!item) return;
+    var idx = parseInt(item.dataset.idx);
+    if (!isNaN(idx)) {
+      state.chapterIdx = idx;
+      saveState(state);
+      updateReaderUI();
+      renderTOC();
+      closeTOC();
+    }
+  });
+
+  $novelGrid.addEventListener('click', function(e) {
+    var card = e.target.closest('.novel-card');
+    if (!card) return;
+    var novelId = parseInt(card.dataset.novelId);
+    if (!isNaN(novelId)) openNovel(novelId, 0);
+  });
+
+  document.getElementById('btn-font-smaller').addEventListener('click', function() { changeFontSize(-1); });
+  document.getElementById('btn-font-bigger').addEventListener('click', function() { changeFontSize(1); });
+  document.getElementById('btn-prev-chapter').addEventListener('click', prevChapter);
+  document.getElementById('btn-next-chapter').addEventListener('click', nextChapter);
+  document.getElementById('btn-prev-bottom').addEventListener('click', prevChapter);
+  document.getElementById('btn-next-bottom').addEventListener('click', nextChapter);
+
+  document.addEventListener('keydown', function(e) {
+    if (state.view !== 'reader') return;
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+    if (e.key === 'ArrowLeft') prevChapter();
+    if (e.key === 'ArrowRight') nextChapter();
+  });
+
+  window.addEventListener('scroll', function() {
+    if (state.view !== 'reader') { $progressBar.style.width = '0%'; return; }
+    var scrollTop = window.scrollY;
+    var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    var progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+    $progressBar.style.width = Math.min(progress, 100) + '%';
+  });
+
+  function init() {
+    renderCatalog();
+    if (state.view === 'reader' && state.novelId) {
+      openNovel(state.novelId, state.chapterIdx);
+    }
+    if (state.fontSize) {
+      $readerContent.style.fontSize = state.fontSize + 'px';
+      $fontSizeLabel.textContent = state.fontSize + 'px';
+    }
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
